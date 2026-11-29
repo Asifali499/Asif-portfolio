@@ -93,7 +93,7 @@ function drawImageCover(img) {
     const ratio = Math.max(
         horizontalRatio,
         verticalRatio
-    )* 0.75;
+    )* 0.7;
 
     const scaledWidth = imageWidth * ratio;
     const scaledHeight = imageHeight * ratio;
@@ -328,7 +328,7 @@ function setupImageAnimation() {
 // ============================================
 
 function setupPageAnimations() {
-    ["#page01","#page1", "#page2", "#page3"].forEach(function (selector) {
+    ["#page01","#page1", "#page2", "#page3,#page4"].forEach(function (selector) {
         const section = document.querySelector(selector);
 
         if (!section) {
@@ -900,7 +900,7 @@ if (SpeechRecognition) {
     const RETURN_SPEED = 0.1;
     const DAMPING = 0.85;
 
-    const DEFAULT_COLOR = [180, 210, 255];
+    const DEFAULT_COLOR = [0, 255, 255];
     const DEFAULT_HOT = [255, 255, 255];
 
     const instances = [];
