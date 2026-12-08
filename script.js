@@ -241,7 +241,7 @@ locoScroll = new LocomotiveScroll({
     el: main,
     smooth: true,
     lerp: 0.12,
-    multiplier: 3.0
+    multiplier: 2.0
 });
 
     // Synchronize scrolling with ScrollTrigger.
