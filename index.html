@@ -5,21 +5,33 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05070f">
+    <meta name="description" content="Asif's portfolio — B.Tech CSE student, developer and AI enthusiast. Explore projects, skills and the AI assistant.">
     <title>Asif Portfolio</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@3.5.4/dist/locomotive-scroll.css">
+    <!-- 3D avatar libraries (used by avatar.js) -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.0/lib/three-vrm.module.min.js"
+      }
+    }
+    </script>
 </head>
 
-<body>
+<body class="dark">
     <div id="nav">
-        <div>
+        <div class="nav-brand">
             <h1 class="slice-text" style="color: rgb(3, 15, 25);"><b>Asif's Portfolio</b> </h1>
         </div>
 
 
 
 
-        <div class="nav1">
+        <div class="nav1" id="nav-menu">
 
             <button class="buttonN">
                 <a class="anchor" href="#ai-chat">ChatBot</a>
@@ -30,10 +42,20 @@
 
             <button class="buttonN"><a class="anchor" href="#Skills">Skills</a></button>
 
+            <button class="buttonN"><a class="anchor" href="#Projects">Projects</a></button>
+
             <button class="buttonN">
                 <a class="anchor" href="#contact">Contact Me</a>
             </button>
         </div>
+
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="nav-menu" aria-expanded="false">
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </button>
+
+        <div id="nav-scrim" aria-hidden="true"></div>
     </div>
 
 
@@ -65,6 +87,8 @@
         <!-- test -->
 
         <div id="page01">
+            <!-- Avatar "home" spot (she can be dragged anywhere) -->
+            <div id="avatar-home"></div>
             <div id="ai-container">
                 <!-- AI Assistant will go here -->
 
@@ -140,35 +164,12 @@
             </div>
         </div>
 
+
+        
         <div id="page2">
-
-            <!-- <div id="text1">
-                
-
-                <h1 class="scramble">PROJECTS</h1>
-
-                <h2 class="wave-text">PROJECTS</h2>
-
-                <p>
-                    01. Desktop – Voice Assistant
-                    <br><br>
-                    02. Groq AI Chatbot – Python & Streamlit
-                    <br><br>
-                    03. Spotify Clone – HTML, CSS & JavaScript
-                    <br><br>
-                    04. Personal Portfolio Website
-                    <br><br>
-                    05. Clothing Showcase Website
-                </p>
-            </div> -->
-
-            <!-- changing animation -->
-<!-- <h2 class="slice-text"  style="font-size:60px; left:25% ; top: 40px;" >
-   MY TECHNICAL Skills
-</h2> -->
-       <h1 class="scramble" style="color: rgb(17, 135, 161);   left: 10%;
+            <h1 class="scramble" style="color: rgb(17, 135, 161);   left: 10%;
     top: 12%;
-    position: relative;" >MY Technical Skills</h1>
+    position: relative;">MY Technical Skills</h1>
             <div id="skill-sphere" aria-label="My technical skills">
                 <span class="skill">C</span>
                 <span class="skill">C++</span>
@@ -188,44 +189,202 @@
             </div>
 
 
-        <h2 class="slice-text"  style="font-size:60px; left:27% ;top:85%" >
-    let's build something crazy
-</h2>
+            <h2 class="slice-text" style="font-size:60px; left:27% ;top:85%">
+                let's build something crazy
+            </h2>
 
 
 
 
         </div>
 
-        <!-- <h1 class="scramble">TECHNICAL SKILLS</h1> -->
+       
+        <div id="page4">
+            <div class="projects-head">
+                <p class="projects-kicker">
+                    <span class="kicker-line" aria-hidden="true"></span>
+                    <span>Selected work</span>
+                    <span class="kicker-year">/ 2025 — 2026</span>
+                </p>
+                <h2 class="projects-title">PROJECTS<em aria-hidden="true">_</em></h2>
+                <p class="projects-sub">
+                    Four builds sealed inside a security layer of glass.
+                    <span class="highlight">Break the glass</span> to examine them.
+                </p>
+                <span class="projects-access" aria-hidden="true">Access granted</span>
+            </div>
+
+            <div id="projects-stage">
+                <div class="projects-grid">
+
+                    <article class="project-card" style="--accent: 0, 229, 255; --i: 0;">
+                        <div class="project-card-inner">
+                            <div class="project-top">
+                                <span class="project-index">01</span>
+                                <span class="project-badge">Automation</span>
+                            </div>
+                            <span class="project-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3.5" y="5" width="17" height="14" rx="2"></rect>
+                                    <path d="M7.5 9.5 10.5 12l-3 2.5"></path>
+                                    <path d="M12.5 15h4"></path>
+                                </svg>
+                            </span>
+                            <h3 class="project-name">AI Desktop Assistant</h3>
+                            <p class="project-desc">Built a Python-based assistant capable of opening applications, files, and websites through commands.</p>
+                            <ul class="project-tech" aria-label="Technologies used">
+                                <li>Python</li>
+                            </ul>
+                            <span class="project-watermark" aria-hidden="true">01</span>
+                            <span class="project-corner project-corner--tl" aria-hidden="true"></span>
+                            <span class="project-corner project-corner--br" aria-hidden="true"></span>
+                        </div>
+                    </article>
+
+                    <article class="project-card" style="--accent: 56, 189, 248; --i: 1;">
+                        <div class="project-card-inner">
+                            <div class="project-top">
+                                <span class="project-index">02</span>
+                                <span class="project-badge">Web design</span>
+                            </div>
+                            <span class="project-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3.5a2 2 0 0 1 2 2c0 .8-.45 1.35-1 1.75l7.5 5.15v3.1H3.5v-3.1L11 7.25c-.55-.4-1-.95-1-1.75a2 2 0 0 1 2-2Z"></path>
+                                    <path d="M3.5 15.5h17"></path>
+                                </svg>
+                            </span>
+                            <h3 class="project-name">Clothing Showcase Website</h3>
+                            <p class="project-desc">Developed a responsive website for a clothing designer to showcase designs and projects.</p>
+                            <ul class="project-tech" aria-label="Technologies used">
+                                <li>HTML</li>
+                                <li>CSS</li>
+                                <li>JavaScript</li>
+                            </ul>
+                            <span class="project-watermark" aria-hidden="true">02</span>
+                            <span class="project-corner project-corner--tl" aria-hidden="true"></span>
+                            <span class="project-corner project-corner--br" aria-hidden="true"></span>
+                        </div>
+                    </article>
+
+                    <article class="project-card" style="--accent: 167, 139, 250; --i: 2;">
+                        <div class="project-card-inner">
+                            <div class="project-top">
+                                <span class="project-index">03</span>
+                                <span class="project-badge">Frontend</span>
+                            </div>
+                            <span class="project-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"></path>
+                                    <path d="m3 12 9 4.5 9-4.5"></path>
+                                    <path d="m3 16.5 9 4.5 9-4.5"></path>
+                                </svg>
+                            </span>
+                            <h3 class="project-name">Portfolio Website</h3>
+                            <p class="project-desc">Created and deployed a personal portfolio website showcasing projects and technical skills.</p>
+                            <ul class="project-tech" aria-label="Technologies used">
+                                <li>JavaScript</li>
+                                <li>GSAP</li>
+                                <li>HTML</li>
+                                <li>CSS</li>
+                            </ul>
+                            <span class="project-watermark" aria-hidden="true">03</span>
+                            <span class="project-corner project-corner--tl" aria-hidden="true"></span>
+                            <span class="project-corner project-corner--br" aria-hidden="true"></span>
+                        </div>
+                    </article>
+
+                    <article class="project-card" style="--accent: 45, 212, 191; --i: 3;">
+                        <div class="project-card-inner">
+                            <div class="project-top">
+                                <span class="project-index">04</span>
+                                <span class="project-badge">AI / Conversational</span>
+                            </div>
+                            <span class="project-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 5.5h16v10H9.5L4 19.5v-14Z"></path>
+                                    <path d="M8 9.5h8"></path>
+                                    <path d="M8 12.5h5"></path>
+                                </svg>
+                            </span>
+                            <h3 class="project-name">AI Chatbot</h3>
+                            <p class="project-desc">Integrated Groq API to build a conversational chatbot for personal use and experimentation.</p>
+                            <ul class="project-tech" aria-label="Technologies used">
+                                <li>Python</li>
+                                <li>Groq API</li>
+                                <li>Streamlit</li>
+                            </ul>
+                            <span class="project-watermark" aria-hidden="true">04</span>
+                            <span class="project-corner project-corner--tl" aria-hidden="true"></span>
+                            <span class="project-corner project-corner--br" aria-hidden="true"></span>
+                        </div>
+                    </article>
+
+                </div>
+
+                <div id="glass-shield">
+                    <div class="glass-noise" aria-hidden="true"></div>
+                    <div class="glass-sheen" aria-hidden="true"></div>
+
+                    <svg class="glass-cracks" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M170 0 205 118 162 214 238 316 208 428 292 700"></path>
+                        <path d="M205 118 338 96 452 158 540 120"></path>
+                        <path d="M162 214 62 260 0 238"></path>
+                        <path d="M238 316 388 288 470 352 604 318 700 388"></path>
+                        <path d="M738 0 706 132 760 236 712 352 780 470 742 700"></path>
+                        <path d="M760 236 880 210 1000 268"></path>
+                        <path d="M470 352 452 500 520 700"></path>
+                    </svg>
+
+                    <span class="glass-corner glass-corner--tl" aria-hidden="true"></span>
+                    <span class="glass-corner glass-corner--tr" aria-hidden="true"></span>
+                    <span class="glass-corner glass-corner--bl" aria-hidden="true"></span>
+                    <span class="glass-corner glass-corner--br" aria-hidden="true"></span>
+
+                    <div class="glass-hud glass-hud--top" aria-hidden="true">
+                        <span>Secure view</span>
+                        <span>AES-256 / locked</span>
+                    </div>
+
+                    <div class="glass-lock">
+                        <span class="glass-lock-badge" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="5" y="10.5" width="14" height="10" rx="2"></rect>
+                                <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"></path>
+                                <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle>
+                            </svg>
+                        </span>
+                        <p class="glass-lock-kicker">Encrypted package</p>
+                        <h3>Projects Locked</h3>
+                        <p class="glass-lock-desc">Break the glass to reveal four projects.</p>
+                        <button id="glass-action" type="button">Break the glass</button>
+                        <p class="glass-lock-hint">Double-click the glass or use the button</p>
+                    </div>
+
+                    <div class="glass-hud glass-hud--bottom" aria-hidden="true">
+                        <span>Glass v3.4</span>
+                        <span>Sec-lvl 04</span>
+                    </div>
+                </div>
+            </div>
+
+            <p id="projects-status" class="sr-only" aria-live="polite"></p>
+        </div>
 
 
 
 
-        <!-- <div id="page4" >
-    Lorem ipsum dolor, sit amet consectetur adipisicing elit. Sint, impedit iure. Accusantium non at atque inventore voluptate odio, laborum veritatis nesciunt, repudiandae modi rerum perferendis esse officia a labore veniam nobis fuga soluta. Omnis iure et eveniet aliquam incidunt soluta repudiandae eos distinctio voluptas temporibus commodi, minima in, libero asperiores.
-</div> -->
+
 
 
 
 
         <div id="page3">
 
-
-
-            <!-- experiment -->
-
-
-
-
-
-
-
-
             <!-- LEFT SIDE -->
             <div id="text3">
 
                 <h1 class="touch">GET IN TOUCH</h1>
+                <p class="model-credit"></p>
 
                 <h2>LET'S</h2>
                 <h2 class="scramble">CONNECT</h2>
@@ -258,7 +417,7 @@
 
 
                 <div>
-                    <h1 class=" slice-text">THANKS FOR VISITING MY   <br>PORTFOLIO.</h1>
+                    <h1 class=" slice-text">THANKS FOR VISITING MY <br>PORTFOLIO.</h1>
                 </div>
 
             </div>
@@ -297,13 +456,14 @@
         </div>
 
 
+
+
+
     </div>
 
-    <!-- ec -->
-     
-<!-- <div id="page4" >
-    Lorem ipsum dolor, sit amet consectetur adipisicing elit. Sint, impedit iure. Accusantium non at atque inventore voluptate odio, laborum veritatis nesciunt, repudiandae modi rerum perferendis esse officia a labore veniam nobis fuga soluta. Omnis iure et eveniet aliquam incidunt soluta repudiandae eos distinctio voluptas temporibus commodi, minima in, libero asperiores.
-</div> -->
+
+
+
 
 
 
@@ -315,6 +475,8 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js"></script>
 
+    <button class="stage-actions avatar-reset" id="avatar-reset" hidden>Reset avatar position</button>
+    <script src="avatar.js"></script>
     <script src="script.js"></script>
 </body>
 

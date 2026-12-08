@@ -4,6 +4,14 @@
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Mobile browsers resize the viewport when the address bar hides/shows.
+// Without this, pinned ScrollTriggers would jump on every scroll.
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+// Heavier desktop-only effects (image sequence + pinned sections) are not
+// created below this breakpoint; every section simply flows naturally.
+const desktopQuery = window.matchMedia("(min-width: 1025px)");
+
 
 // ============================================
 // 2. SELECT CANVAS AND MAIN ELEMENT
@@ -37,6 +45,8 @@ let failedImages = 0;
 // ============================================
 
 function resizeCanvas() {
+    if (!desktopQuery.matches) return;
+
     const pixelRatio = Math.min(
         window.devicePixelRatio || 1,
         2
@@ -175,6 +185,10 @@ function render() {
 // ============================================
 
 function loadImages() {
+    // The sequence is a desktop-only effect. On touch devices the hero uses
+    // a single static portrait through CSS, which keeps mobile data low.
+    if (!desktopQuery.matches || images.length) return;
+
     for (let i = 0; i < frameCount; i++) {
         const img = new Image();
 
@@ -227,7 +241,7 @@ locoScroll = new LocomotiveScroll({
     el: main,
     smooth: true,
     lerp: 0.12,
-    multiplier: 1.5
+    multiplier: 3.0
 });
 
     // Synchronize scrolling with ScrollTrigger.
@@ -258,30 +272,32 @@ locoScroll = new LocomotiveScroll({
         locoScroll.update();
     });
 
-    // check
-    document.querySelector('a[href="#about"]').addEventListener("click", function (e) {
-    e.preventDefault();
-    locoScroll.scrollTo("#page1");
+    // Navigation buttons -------------------------------------------------
+    // One handler per link, mapped to its destination section. The mobile
+    // menu is closed first so the smooth scroll is not fighting the panel.
+    var navTargets = {
+        "#ai-chat": "#page01",
+        "#about": "#page1",
+        "#Skills": "#page2",
+        "#Projects": "#page4",
+        "#contact": "#page3"
+    };
 
-    
-});
-document.querySelector('a[href="#Skills"]').addEventListener("click", function(e) {
-    e.preventDefault();
-    locoScroll.scrollTo("#page2");
-});
+    Object.keys(navTargets).forEach(function (hash) {
+        var link = document.querySelector('a[href="' + hash + '"]');
 
-document.querySelector('a[href="#contact"]').addEventListener("click", function(e) {
-    e.preventDefault();
-    locoScroll.scrollTo("#page3");
-});
+        if (!link) return;
 
+        link.addEventListener("click", function (e) {
+            e.preventDefault();
 
-document.querySelector('a[href="#ai-chat"]').addEventListener("click", function(e) {
-    e.preventDefault();
-    locoScroll.scrollTo("#page01");
-});
+            if (typeof window.__closeNavMenu === "function") {
+                window.__closeNavMenu();
+            }
 
-
+            locoScroll.scrollTo(navTargets[hash]);
+        });
+    });
 }
 
 
@@ -303,7 +319,7 @@ function setupImageAnimation() {
             trigger: "#page canvas",
             scroller: "#main",
             start: "top top",
-            end: "800% top",
+            end: "1000% top",
             scrub: 0.15
         },
 
@@ -315,7 +331,7 @@ function setupImageAnimation() {
         trigger: "#page canvas",
         scroller: "#main",
         start: "top top",
-        end: "800% top",
+        end: "1000% top",
         pin: true
 
         // Add markers: true here if you need to debug.
@@ -328,7 +344,7 @@ function setupImageAnimation() {
 // ============================================
 
 function setupPageAnimations() {
-    ["#page01","#page1", "#page2", "#page3,#page4"].forEach(function (selector) {
+    ["#page01","#page1", "#page2","#page4","#page3"].forEach(function (selector) {
         const section = document.querySelector(selector);
 
         if (!section) {
@@ -350,13 +366,7 @@ function setupPageAnimations() {
 // 12. INITIALIZE THE WEBSITE
 // ============================================
 
-// First set the canvas dimensions.
-resizeCanvas();
-
-// Next load the images.
-loadImages();
-
-// Initialize smooth scrolling.
+// Initialize smooth scrolling (desktop) / native scrolling (touch).
 locomotive();
 
 
@@ -383,9 +393,17 @@ if (aiChat) {
 }
 
 
-// Create animations.
-setupImageAnimation();
-setupPageAnimations();
+// Desktop-only scroll experience: image sequence + pinned sections.
+// On mobile / tablet these are not created, so every section flows
+// naturally and the content can never be trapped by a pin.
+ScrollTrigger.matchMedia({
+    "(min-width: 1025px)": function () {
+        loadImages();
+        resizeCanvas();
+        setupImageAnimation();
+        setupPageAnimations();
+    }
+});
 
 // Refresh after initialization.
 ScrollTrigger.refresh();
@@ -396,7 +414,9 @@ ScrollTrigger.refresh();
 // ============================================
 
 window.addEventListener("resize", function () {
-    resizeCanvas();
+    if (desktopQuery.matches) {
+        resizeCanvas();
+    }
 
     if (locoScroll) {
         locoScroll.update();
@@ -579,9 +599,12 @@ function sendMessage() {
 
     const answer = getAIResponse(question);
 
+    if (window.avatarHooks) window.avatarHooks.onSend();
+
     setTimeout(() => {
         addMessage(answer, "ai");
-    }, 500);
+        if (window.avatarHooks) window.avatarHooks.onAnswer(answer);
+    }, window.avatarHooks ? 1200 : 500);
 
     userInput.value = "";
 
@@ -640,6 +663,7 @@ if (SpeechRecognition) {
         recognition.start();
 
         micButton.innerText = "🔴";
+        if (window.avatarHooks) window.avatarHooks.onMic(true);
 
     });
 
@@ -654,6 +678,7 @@ if (SpeechRecognition) {
     };
 
     recognition.onend = function() {
+        if (window.avatarHooks) window.avatarHooks.onMic(false);
 
         micButton.innerText = "🎤";
 
@@ -759,7 +784,241 @@ if (SpeechRecognition) {
 
 
 
-// skill rotation
+// ============ MOBILE NAVIGATION ============
+// The desktop links are untouched. On tablets/phones the same links live
+// inside a slide-in panel that is opened by the hamburger button.
+(function () {
+    const nav = document.getElementById("nav");
+    const toggle = document.getElementById("nav-toggle");
+    const scrim = document.getElementById("nav-scrim");
+    const menu = document.getElementById("nav-menu");
+    if (!nav || !toggle || !menu) return;
+
+    const compactQuery = window.matchMedia("(max-width: 1024px)");
+
+    function setOpen(open) {
+        nav.classList.toggle("nav-open", open);
+        document.body.classList.toggle("nav-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+
+        if (!locoScroll) return;
+
+        if (open) {
+            locoScroll.stop();
+        } else {
+            locoScroll.start();
+        }
+    }
+
+    function closeMenu() {
+        if (nav.classList.contains("nav-open")) setOpen(false);
+    }
+
+    // The desktop link handlers call this before they scroll.
+    window.__closeNavMenu = closeMenu;
+
+    toggle.addEventListener("click", function () {
+        setOpen(!nav.classList.contains("nav-open"));
+    });
+
+    if (scrim) {
+        scrim.addEventListener("click", closeMenu);
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeMenu();
+    });
+
+    // Leaving the compact layout should never leave the panel open.
+    const onBreakpointChange = function (e) {
+        if (!e.matches) closeMenu();
+    };
+    if (compactQuery.addEventListener) {
+        compactQuery.addEventListener("change", onBreakpointChange);
+    } else if (compactQuery.addListener) {
+        compactQuery.addListener(onBreakpointChange);
+    }
+})();
+
+
+
+
+// ============ PROJECTS — GLASS SHATTER ============
+(function () {
+    const page4 = document.getElementById("page4");
+    const shield = document.getElementById("glass-shield");
+    const action = document.getElementById("glass-action");
+    const stage = document.getElementById("projects-stage");
+    const status = document.getElementById("projects-status");
+    if (!page4 || !shield || !stage) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touchFirst = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+    // If animations are unavailable, the four projects simply stay open.
+    if (reduceMotion) {
+        page4.classList.add("shattered", "projects-revealed");
+        if (shield.parentNode) shield.parentNode.removeChild(shield);
+        return;
+    }
+
+    let shattered = false;
+
+    // Irregular glass pieces, expressed in percent of the panel.
+    const SHARDS = [
+        [[0, 0], [27, 0], [24, 30], [3, 36], [0, 32]],
+        [[27, 0], [52, 0], [50, 18], [30, 34], [24, 30]],
+        [[52, 0], [77, 0], [80, 24], [55, 31], [50, 18]],
+        [[77, 0], [100, 0], [100, 29], [84, 33], [80, 24]],
+        [[0, 32], [3, 36], [24, 30], [26, 62], [0, 68]],
+        [[24, 30], [30, 34], [55, 31], [47, 60], [26, 62]],
+        [[55, 31], [80, 24], [84, 33], [76, 58], [47, 60]],
+        [[84, 33], [100, 29], [100, 70], [76, 58]],
+        [[0, 68], [26, 62], [29, 84], [8, 100], [0, 100]],
+        [[26, 62], [47, 60], [49, 82], [32, 100], [8, 100], [29, 84]],
+        [[47, 60], [76, 58], [74, 80], [60, 100], [32, 100], [49, 82]],
+        [[76, 58], [100, 70], [100, 100], [60, 100], [74, 80]]
+    ];
+
+    page4.classList.add("glass-locked");
+
+    if (action) {
+        action.textContent = touchFirst ? "Tap to shatter" : "Break the glass";
+        action.setAttribute("aria-label", "Shatter the glass and reveal the projects");
+    }
+
+    const hint = shield.querySelector(".glass-lock-hint");
+    if (hint) {
+        hint.textContent = touchFirst
+            ? "Tap the glass anywhere"
+            : "Double-click the glass or use the button";
+    }
+
+    function shatterGlass() {
+        if (shattered) return;
+        shattered = true;
+
+        const stageRect = stage.getBoundingClientRect();
+        const shieldRect = shield.getBoundingClientRect();
+        const left = shieldRect.left - stageRect.left;
+        const top = shieldRect.top - stageRect.top;
+
+        // Light flash ----------------------------------------------------
+        const flash = document.createElement("span");
+        flash.className = "glass-flash";
+        stage.appendChild(flash);
+        flash.animate([
+            { opacity: 0 },
+            { opacity: 0.9, offset: 0.12 },
+            { opacity: 0 }
+        ], { duration: 520, easing: "ease-out" }).onfinish = function () {
+            flash.remove();
+        };
+
+        // Shards ---------------------------------------------------------
+        const shards = [];
+
+        SHARDS.forEach(function (poly) {
+            const shard = document.createElement("span");
+            shard.className = "glass-shard";
+            shard.style.left = left + "px";
+            shard.style.top = top + "px";
+            shard.style.width = shieldRect.width + "px";
+            shard.style.height = shieldRect.height + "px";
+            shard.style.clipPath = "polygon(" + poly.map(function (pt) {
+                return pt[0] + "% " + pt[1] + "%";
+            }).join(",") + ")";
+            stage.appendChild(shard);
+            shards.push(shard);
+        });
+
+        page4.classList.add("shattered");
+
+        shards.forEach(function (shard, i) {
+            const poly = SHARDS[i];
+            let cx = 0;
+            let cy = 0;
+
+            poly.forEach(function (pt) {
+                cx += pt[0];
+                cy += pt[1];
+            });
+
+            cx /= poly.length;
+            cy /= poly.length;
+
+            const dx = (cx - 50) * 16 + (Math.random() * 120 - 60);
+            const dy = (cy - 50) * 12 + (Math.random() * 90 - 45);
+            const rotation = Math.random() * 80 - 40;
+            const scale = 0.78 + Math.random() * 0.18;
+            const duration = 1100 + Math.random() * 500;
+
+            const animation = shard.animate([
+                { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", opacity: 1, filter: "blur(0px)" },
+                {
+                    transform: "translate3d(" + (dx * 0.5) + "px," + (dy * 0.42) + "px,0) rotate(" + (rotation * 0.45) + "deg) scale(1)",
+                    opacity: 1,
+                    offset: 0.3
+                },
+                {
+                    transform: "translate3d(" + dx + "px," + (dy + 140) + "px,0) rotate(" + rotation + "deg) scale(" + scale + ")",
+                    opacity: 0,
+                    filter: "blur(2px)"
+                }
+            ], {
+                duration: duration,
+                easing: "cubic-bezier(.18,.7,.28,1)",
+                fill: "forwards",
+                delay: Math.random() * 90
+            });
+
+            animation.onfinish = function () {
+                shard.remove();
+            };
+        });
+
+        // The shield disappears with the pieces, then the cards settle in.
+        setTimeout(function () {
+            if (shield.parentNode) shield.parentNode.removeChild(shield);
+        }, 900);
+
+        setTimeout(function () {
+            page4.classList.add("projects-revealed");
+            const sub = page4.querySelector(".projects-sub");
+            if (sub) {
+                sub.innerHTML = "Glass shattered. <span class=\"highlight\">Four projects unlocked</span> — explore the builds below.";
+            }
+            if (status) {
+                status.textContent = "Projects unlocked. Four projects are now readable.";
+            }
+        }, 650);
+    }
+
+    // Desktop: double-click the glass (or press the button).
+    shield.addEventListener("dblclick", function (e) {
+        if (e.target.closest("button")) return;
+        e.preventDefault();
+        shatterGlass();
+    });
+
+    // Touch devices: a normal tap shatters (double-click is awkward there).
+    if (touchFirst) {
+        shield.addEventListener("click", function (e) {
+            if (e.target.closest("button")) return;
+            shatterGlass();
+        });
+    }
+
+    if (action) {
+        action.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            shatterGlass();
+        });
+    }
+})();
+
 
 // ============ ROTATING SKILL SPHERE ============
 (function () {
@@ -1169,4 +1428,45 @@ if (SpeechRecognition) {
     };
 
     scan();
+})();
+
+// ============================================
+// 18. AVATAR (avatar.js) - wired to the AI chatbot
+// ============================================
+(function () {
+    const home = document.getElementById("avatar-home");
+    if (!home || typeof window.Avatar !== "function") return;
+
+    // The VRM model is ~20 MB. On phones/tablets we keep the page light by
+    // skipping it entirely (CSS hides the avatar there as well).
+    if (window.matchMedia("(max-width: 1024px)").matches) return;
+
+    let avatar;
+    try { avatar = new window.Avatar(home); } catch (e) { console.error("Avatar failed:", e); return; }
+
+    const input = document.getElementById("user-input");
+    const status = document.querySelector("#ai-chat .ai-status");
+    const resetBtn = document.getElementById("avatar-reset");
+    const labels = { idle: "● Online", thinking: "● Thinking...", speaking: "● Speaking", listening: "● Listening..." };
+
+    avatar.setChatTargetEl(input);
+    avatar.onState = (st) => { if (status) status.textContent = labels[st] || labels.idle; };
+    avatar.onPositionChange = (moved) => { if (resetBtn) resetBtn.hidden = !moved; };
+    if (resetBtn) resetBtn.addEventListener("click", () => avatar.resetPosition());
+
+    input.addEventListener("focus", () => avatar.setChatFocus(true));
+    input.addEventListener("blur", () => avatar.setChatFocus(false));
+    input.addEventListener("input", () => avatar.notifyTyping());
+
+    window.avatarHooks = {
+        onSend() { avatar.notifyMessageSent(); avatar.setThinking(true); },
+        onAnswer(text) {
+            avatar.setThinking(false);
+            const g = /\b(hi|hello|welcome)\b/i.test(text) ? "wave" : (/https?:|github|linkedin|project/i.test(text) ? "point" : undefined);
+            avatar.talk(text, { auto: true, gesture: g });   // silent: lip-sync + hands only
+        },
+        onMic(on) { avatar.setListening(on); }
+    };
+
+    setTimeout(() => avatar.talk("Hi! I'm Asif's AI assistant. Ask me anything about him.", { auto: true, gesture: "wave" }), 2500);
 })();
